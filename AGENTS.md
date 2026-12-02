@@ -46,12 +46,14 @@ against representative success and failure cases.
 
 ## Validation
 
-Validate every changed skill with the bundled `skill-creator` validator when
-available:
+Run the repository checks before opening or updating a pull request:
 
 ```bash
-python /path/to/skill-creator/scripts/quick_validate.py skills/<skill-name>
+node scripts/validate-skills.mjs
+node scripts/test-skill-scripts.mjs
 ```
 
-Also verify that every path linked from `SKILL.md` exists and that no example
-contains a real credential.
+The first command validates skill metadata, structure, local links, README
+coverage, language, placeholders, and possible credentials. The second command
+checks JavaScript syntax and representative success and failure behavior for
+the bundled helpers.

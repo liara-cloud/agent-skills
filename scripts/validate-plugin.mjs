@@ -1,5 +1,3 @@
-#!/usr/bin/env node
-
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,6 +58,7 @@ const marketplace = readJson('.agents/plugins/marketplace.json');
 const claudePlugin = readJson('.claude-plugin/plugin.json');
 const claudeMarketplace = readJson('.claude-plugin/marketplace.json');
 const claudeMcp = readJson('.mcp.json');
+const chatGptWebPlugin = readJson('packages/chatgpt-web/plugin.json');
 
 if (plugin) {
   requireValue(plugin.name === 'liara', 'plugin.json', 'Plugin name must be liara.');
@@ -140,7 +139,37 @@ if (claudeMcp) {
   );
 }
 
-const result = { valid: errors.length === 0, checkedFiles: 6, errors };
+if (chatGptWebPlugin) {
+  const interfaceConfig = chatGptWebPlugin.extensions?.['com.openai']?.interface;
+
+  requireValue(
+    chatGptWebPlugin.name === 'liara-skills',
+    'packages/chatgpt-web/plugin.json',
+    'ChatGPT web plugin name must be liara-skills.',
+  );
+  requireValue(
+    chatGptWebPlugin.$schema === 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
+    'packages/chatgpt-web/plugin.json',
+    'ChatGPT web plugin must use the Agent Plugins 1.0 schema.',
+  );
+  requireValue(
+    Boolean(interfaceConfig),
+    'packages/chatgpt-web/plugin.json',
+    'ChatGPT web interface metadata is required.',
+  );
+  requireValue(
+    interfaceConfig?.shortDescription?.length <= 30,
+    'packages/chatgpt-web/plugin.json',
+    'ChatGPT web shortDescription must be at most 30 characters.',
+  );
+  requireValue(
+    !chatGptWebPlugin.extensions?.['com.openai']?.requires_local_executor,
+    'packages/chatgpt-web/plugin.json',
+    'ChatGPT web package must not require a local executor.',
+  );
+}
+
+const result = { valid: errors.length === 0, checkedFiles: 7, errors };
 const output = `${JSON.stringify(result, null, 2)}\n`;
 
 if (errors.length > 0) {

@@ -72,6 +72,26 @@ connected.
 
 ## Install skills only
 
+### ChatGPT web
+
+ChatGPT web cannot complete the API-token authentication used by the hosted
+Liara MCP server. Build and upload the dedicated skills-only archive instead:
+
+```bash
+node scripts/package-chatgpt-web.mjs
+```
+
+Upload `dist/liara-skills-0.1.0.zip` as a new plugin. This package contains the
+nine skills and their references, scripts, and artwork. It intentionally omits
+`mcp.json`, client marketplaces, and credentials, so it can be installed and
+invoked in a new web chat as `@Liara Skills`.
+
+The web package provides guidance and reusable workflows. It cannot read or
+change account resources until the hosted MCP server supports a web-compatible
+authentication flow.
+
+### Other agents
+
 Agents that support the shared Agent Skills format can install the workflows
 without the bundled MCP configuration.
 

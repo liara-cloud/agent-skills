@@ -1,0 +1,31 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "liara-skills",
+  "version": "0.1.0",
+  "description": "Task-oriented guidance for deploying, operating, troubleshooting, and optimizing Liara cloud services.",
+  "author": { "name": "Liara", "url": "https://liara.ir" },
+  "homepage": "https://docs.liara.ir",
+  "repository": "https://github.com/liara-cloud/agent-skills",
+  "keywords": ["liara", "cloud", "deployment", "agent-skills"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Liara Skills",
+        "shortDescription": "Liara cloud workflows",
+        "longDescription": "Plan deployments, troubleshoot applications, configure domains, operate databases and infrastructure, and apply Liara best practices with task-specific guidance.",
+        "developerName": "Liara",
+        "category": "Developer Tools",
+        "capabilities": ["Interactive"],
+        "defaultPrompt": [
+          "Review this project and prepare a safe Liara deployment plan.",
+          "Help me troubleshoot this Liara deployment error.",
+          "Recommend Liara configuration and best practices for this application."
+        ],
+        "websiteURL": "https://liara.ir",
+        "brandColor": "#28C1F5",
+        "composerIcon": "./assets/liara-mark.svg",
+        "logo": "./assets/liara-mark.svg"
+      }
+    }
+  }
+}

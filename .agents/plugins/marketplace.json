@@ -1,0 +1,21 @@
+{
+  "name": "liara",
+  "interface": {
+    "displayName": "Liara"
+  },
+  "plugins": [
+    {
+      "name": "liara",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/liara-cloud/agent-skills.git",
+        "ref": "master"
+      },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools",
+      "interface": {
+        "displayName": "Liara"
+      }
+    }
+  ]
+}

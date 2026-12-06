@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "liara": {
+      "type": "http",
+      "url": "https://mcp.liara.ir/mcp",
+      "headers": {
+        "Authorization": "Bearer ${user_config.liara_api_token}"
+      }
+    }
+  }
+}

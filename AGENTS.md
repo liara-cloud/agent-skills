@@ -50,10 +50,13 @@ Run the repository checks before opening or updating a pull request:
 
 ```bash
 node scripts/validate-skills.mjs
+node scripts/validate-plugin.mjs
 node scripts/test-skill-scripts.mjs
 ```
 
 The first command validates skill metadata, structure, local links, README
-coverage, language, placeholders, and possible credentials. The second command
-checks JavaScript syntax and representative success and failure behavior for
-the bundled helpers.
+coverage, language, placeholders, and possible credentials. The second checks
+the portable plugin manifests, hosted MCP configuration, local marketplaces,
+assets, authentication metadata, and cross-client version consistency. The
+third checks JavaScript syntax and representative success and failure behavior
+for the bundled helpers.

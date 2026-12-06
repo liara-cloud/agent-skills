@@ -1,0 +1,19 @@
+{
+  "name": "liara",
+  "displayName": "Liara",
+  "version": "0.1.0",
+  "description": "Deploy, operate, troubleshoot, and optimize Liara cloud services.",
+  "author": { "name": "Liara", "url": "https://liara.ir" },
+  "homepage": "https://docs.liara.ir",
+  "repository": "https://github.com/liara-cloud/agent-skills",
+  "keywords": ["liara", "cloud", "deployment", "mcp", "agent-skills"],
+  "userConfig": {
+    "liara_api_token": {
+      "type": "string",
+      "title": "Liara API token",
+      "description": "API token from your Liara account. Paste the raw token without a Bearer prefix.",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}

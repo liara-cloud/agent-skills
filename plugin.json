@@ -1,0 +1,31 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "liara",
+  "version": "0.1.0",
+  "description": "Deploy, operate, troubleshoot, and optimize Liara cloud services with AI agents.",
+  "author": { "name": "Liara", "url": "https://liara.ir" },
+  "homepage": "https://docs.liara.ir",
+  "repository": "https://github.com/liara-cloud/agent-skills",
+  "keywords": ["liara", "cloud", "deployment", "mcp", "agent-skills"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Liara",
+        "shortDescription": "Manage Liara cloud services",
+        "longDescription": "Deploy applications and operate Liara apps, databases, domains, infrastructure, AI services, and account resources with task-specific guidance and the hosted Liara MCP server.",
+        "developerName": "Liara",
+        "category": "Developer Tools",
+        "capabilities": ["Read", "Write"],
+        "defaultPrompt": [
+          "Show me my Liara applications and their current status.",
+          "Review this project and prepare it for deployment to Liara.",
+          "Investigate my Liara application using logs, metrics, and events."
+        ],
+        "websiteURL": "https://liara.ir",
+        "brandColor": "#28C1F5",
+        "composerIcon": "./assets/liara-mark.svg",
+        "logo": "./assets/liara-mark.svg"
+      }
+    }
+  }
+}

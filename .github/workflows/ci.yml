@@ -32,5 +32,8 @@ jobs:
       - name: Validate skills
         run: node scripts/validate-skills.mjs
 
+      - name: Validate plugin package
+        run: node scripts/validate-plugin.mjs
+
       - name: Test bundled scripts
         run: node scripts/test-skill-scripts.mjs

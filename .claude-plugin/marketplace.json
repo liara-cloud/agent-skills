@@ -1,0 +1,14 @@
+{
+  "name": "liara",
+  "description": "Official Liara skills and cloud integration for AI agents.",
+  "owner": { "name": "Liara", "url": "https://liara.ir" },
+  "plugins": [
+    {
+      "name": "liara",
+      "source": "./",
+      "description": "Deploy, operate, troubleshoot, and optimize Liara cloud services.",
+      "category": "Developer Tools",
+      "tags": ["liara", "cloud", "deployment", "mcp"]
+    }
+  ]
+}

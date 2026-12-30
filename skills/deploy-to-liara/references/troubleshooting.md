@@ -28,6 +28,20 @@ Classify the failure before changing code.
 - Dependency install failure: inspect lockfile/package-manager mismatch,
   supported runtime version, and mirror behavior. Disable the mirror only when
   evidence points to mirror availability.
+- Yarn reports a project requiring `yarn@pnpm@...`: compare the declared
+  `packageManager` with the bootstrap command and its working directory. A
+  Yarn Classic bootstrap inside a pnpm project can stop before pnpm runs.
+  Keep the declaration and the lockfile. Use the project's verified pnpm
+  version directly in a controlled build instead of installing latest.
+- `ERR_PNPM_IGNORED_BUILDS`: check which dependencies actually need scripts.
+  Compare the local and builder pnpm versions and confirm that
+  `pnpm-workspace.yaml` reaches the install step, including any parent
+  workspace files needed by the app. Local presence alone is not proof.
+  Review individual script permissions with the project owner. Do not
+  blanket-approve dependency scripts or copy credentials into a build layer.
+  Recheck with a frozen lockfile. If the native builder controls the failing
+  step, report the redacted logs and build version before suggesting a
+  user-approved Docker deployment.
 - Wrong runtime version: compare project constraints with the live supported
   versions instead of blindly selecting the newest version.
 - Docker build failure: inspect context, Dockerfile path, build arguments,

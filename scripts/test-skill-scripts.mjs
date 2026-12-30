@@ -77,6 +77,59 @@ try {
     assert.equal(output.ambiguousPlatform, false);
   });
 
+  function inspectNext(name, packageManager, files) {
+    const project = path.join(temporaryDirectory, name);
+    fs.mkdirSync(project);
+    fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({
+      dependencies: { next: '^15.0.0' }, packageManager,
+    }));
+    for (const file of files) fs.writeFileSync(path.join(project, file), '');
+    const result = runNode([inspectProject, project]);
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  }
+
+  record('reports a pinned pnpm version and workspace without inferring remote state', () => {
+    const result = inspectNext('workspace', 'pnpm@10.29.3+sha512.abc', ['pnpm-lock.yaml', 'pnpm-workspace.yaml']);
+    assert.equal(result.packageManager, 'pnpm');
+    assert.deepEqual(result.packageManagerEvidence, {
+      declared: 'pnpm', version: '10.29.3', lockfiles: ['pnpm-lock.yaml'], pnpmWorkspace: true,
+    });
+    assert.deepEqual(result.warnings, []);
+  });
+
+  record('preserves the declared manager without a lockfile', () => {
+    const result = inspectNext('missing-lock', 'pnpm@10.29.3', []);
+    assert.equal(result.packageManager, 'pnpm');
+    assert.match(result.warnings.join(' '), /No lockfile/);
+  });
+
+  record('does not choose a manager when lockfiles disagree', () => {
+    const result = inspectNext('mixed', 'pnpm@10.29.3', ['pnpm-lock.yaml', 'yarn.lock']);
+    assert.equal(result.packageManager, null);
+    assert.match(result.warnings.join(' '), /Conflicting/);
+  });
+
+  record('reports a manifest and lockfile disagreement', () => {
+    const result = inspectNext('mismatch', 'pnpm@10.29.3', ['package-lock.json']);
+    assert.equal(result.packageManager, null);
+    assert.match(result.warnings.join(' '), /Conflicting/);
+  });
+
+  record('does not guess the pnpm version from a lockfile', () => {
+    const result = inspectNext('unpinned', undefined, ['pnpm-lock.yaml']);
+    assert.equal(result.packageManager, 'pnpm');
+    assert.equal(result.packageManagerEvidence.version, null);
+    assert.match(result.warnings.join(' '), /Confirm the pnpm version/);
+  });
+
+  record('does not echo unrecognized package manager values', () => {
+    const result = inspectNext('bad-manager', 'pnpm@https://example.invalid/private-path', []);
+    assert.equal(result.packageManager, null);
+    assert.match(result.warnings.join(' '), /exact version/);
+    assert.doesNotMatch(JSON.stringify(result), /private-path/);
+  });
+
   record('inspect-project reports ambiguous Docker projects', () => {
     const project = path.join(temporaryDirectory, 'docker-project');
     fs.mkdirSync(project);

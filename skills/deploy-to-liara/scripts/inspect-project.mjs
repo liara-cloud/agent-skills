@@ -21,12 +21,43 @@ function readText(name) {
   return fs.readFileSync(path.join(root, name), 'utf8');
 }
 
-function detectPackageManager() {
-  if (exists('pnpm-lock.yaml')) return 'pnpm';
-  if (exists('yarn.lock')) return 'yarn';
-  if (exists('bun.lockb') || exists('bun.lock')) return 'bun';
-  if (exists('package-lock.json')) return 'npm';
-  return null;
+function inspectPackageManager(raw, warnings) {
+  const locks = [
+    ['pnpm-lock.yaml', 'pnpm'],
+    ['yarn.lock', 'yarn'],
+    ['bun.lockb', 'bun'],
+    ['bun.lock', 'bun'],
+    ['package-lock.json', 'npm'],
+    ['npm-shrinkwrap.json', 'npm'],
+  ].filter(([file]) => exists(file));
+  const managers = new Set(locks.map(([, manager]) => manager));
+  // Do not echo arbitrary URLs, credentials or commands from project metadata.
+  const match = typeof raw === 'string'
+    ? /^(npm|pnpm|yarn|bun)@(\d+\.\d+\.\d+(?:-[\w.-]+)?)(?:\+[\w.-]+)?$/.exec(raw)
+    : null;
+  const declared = match?.[1] ?? null;
+  const workspace = exists('pnpm-workspace.yaml');
+  if (raw != null && !match) {
+    warnings.push('Check package.json packageManager manually. Expected a supported manager and an exact version.');
+  }
+  const conflict = managers.size > 1 || (declared && managers.size > 0 && !managers.has(declared));
+  if (conflict) {
+    warnings.push('Conflicting package manager evidence. Confirm the intended manager and project root before deploying. Keep existing lockfiles.');
+  } else if (declared && !locks.length) {
+    warnings.push('No lockfile found here. Check the workspace root and deployment context before installing dependencies.');
+  }
+  if (managers.has('pnpm') && !declared && raw == null) {
+    warnings.push('Confirm the pnpm version used in development. A lockfile alone does not identify the exact version.');
+  }
+  return {
+    packageManager: conflict ? null : declared || locks[0]?.[1] || null,
+    packageManagerEvidence: {
+      declared,
+      version: match?.[2] ?? null,
+      lockfiles: locks.map(([file]) => file),
+      pnpmWorkspace: workspace,
+    },
+  };
 }
 
 function containsFile(directory, predicate, depth = 0) {
@@ -43,11 +74,10 @@ function containsFile(directory, predicate, depth = 0) {
   return false;
 }
 
-function detectNativePlatform() {
+function detectNativePlatform(pkg) {
   if (containsFile(root, (name) => name.endsWith('.csproj'))) return 'dotnet';
 
-  if (exists('package.json')) {
-    const pkg = readJson('package.json');
+  if (pkg) {
     const dependencies = { ...pkg.devDependencies, ...pkg.dependencies };
     if (dependencies.next) return 'next';
     if (dependencies['@angular/core']) return 'angular';
@@ -84,9 +114,8 @@ function detectNativePlatform() {
   return null;
 }
 
-function inspectPackage() {
-  if (!exists('package.json')) return null;
-  const pkg = readJson('package.json');
+function inspectPackage(pkg) {
+  if (!pkg) return null;
   return {
     name: pkg.name || null,
     engines: pkg.engines || null,
@@ -115,7 +144,8 @@ function inspectLiaraJson() {
 try {
   if (!fs.statSync(root).isDirectory()) throw new Error('Project path is not a directory');
 
-  const nativePlatform = detectNativePlatform();
+  const pkg = exists('package.json') ? readJson('package.json') : null;
+  const nativePlatform = detectNativePlatform(pkg);
   const hasDockerfile = exists('Dockerfile');
   const warnings = [];
 
@@ -123,7 +153,7 @@ try {
     warnings.push(`Both Dockerfile and ${nativePlatform} platform evidence exist; ask the user which platform to deploy.`);
   }
 
-  const packageInfo = inspectPackage();
+  const packageInfo = inspectPackage(pkg);
   if (nativePlatform === 'node' && !packageInfo?.scripts.start) {
     warnings.push('Native Node.js deployment needs a package.json start script.');
   }
@@ -134,7 +164,7 @@ try {
     ambiguousPlatform: Boolean(nativePlatform && hasDockerfile),
     nativePlatform,
     hasDockerfile,
-    packageManager: detectPackageManager(),
+    ...inspectPackageManager(pkg?.packageManager, warnings),
     package: packageInfo,
     liara: inspectLiaraJson(),
     files: {

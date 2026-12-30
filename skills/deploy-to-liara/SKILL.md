@@ -26,6 +26,12 @@ Also inspect the files that actually control runtime behavior: dependency
 manifest, start command, lockfile, Dockerfile, ignore files, and existing
 `liara.json`. Do not infer the platform from a directory name.
 
+Check `packageManagerEvidence` before choosing an install command. Resolve
+conflicting lockfiles or a mismatch with the declared manager before deploying.
+For pnpm, compare the declared version and workspace file with the actual
+install step. See [build troubleshooting](references/troubleshooting.md#build)
+if the builder chooses a different version or reports ignored scripts.
+
 If the project contains both a Dockerfile and native-platform evidence, report
 the ambiguity and ask the user whether to deploy as `docker` or the native
 platform. Do not silently choose.
